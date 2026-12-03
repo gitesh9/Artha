@@ -18,7 +18,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { NavigationStatus, PageLoading } from "@/shared/components/NavigationStatus";
 import { registerOfflineWorker } from "@/core/offline/register";
 import { broadcastVaultLock, listenForVaultLock } from "@/core/offline/vault";
-import { InstallApp } from "@/core/offline/InstallApp";
 
 function NotFoundComponent() {
   return (
@@ -146,7 +145,6 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ThemeProvider>
         <Outlet />
-        <InstallApp />
         <NavigationStatus />
         <Toaster position="top-center" />
       </ThemeProvider>

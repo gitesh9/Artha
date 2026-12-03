@@ -13,6 +13,7 @@ import { broadcastVaultLock, listenForVaultLock, vaultIsUnlocked } from "@/core/
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { SyncBanner } from "@/core/offline/SyncBanner";
+import { InstallApp } from "@/core/offline/InstallApp";
 import { DraftProvider } from "./DraftProvider";
 
 /** Navigation lives here. Add a page: create the route file, then add one entry below. */
@@ -110,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Sheet>
         <p className="hidden text-sm text-muted-foreground sm:block">Artha <span className="mx-3 text-border">/</span><span className="text-foreground">{current}</span></p>
         <div className="ml-auto flex items-center gap-3"><Button variant="ghost" size="icon" aria-label={amountsHidden ? "Show amounts" : "Hide amounts"} title={amountsHidden ? "Show amounts" : "Hide amounts (screen masking only)"} onClick={() => setAmountsHidden(v => !v)}>{amountsHidden ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</Button><ThemeToggle /><QuickAddDialog /></div>
-        </div><SyncBanner />
+        </div><SyncBanner /><div className="flex justify-end px-4 py-2 md:px-8"><InstallApp /></div>
       </header>
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-8 pb-24 outline-none md:px-8 md:py-10 md:pb-24">{children}</main>
     </div>

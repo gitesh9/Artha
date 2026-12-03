@@ -54,11 +54,9 @@ export function InstallApp() {
 
   if (installed) return null;
   return <>
-    <div className="fixed bottom-20 right-4 z-30 md:bottom-6">
-      <Button variant="outline" className="bg-background shadow-card" onClick={() => void install()} disabled={busy}>
+    <Button variant="outline" size="sm" className="bg-background" onClick={() => void install()} disabled={busy}>
         <Download aria-hidden="true" />{busy ? "Installing…" : "Install Artha"}
-      </Button>
-    </div>
+    </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
         <DialogHeader>

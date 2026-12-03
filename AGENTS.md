@@ -60,3 +60,4 @@ use the editor.
 - Resolve auth cookies per allowlisted request origin; partition HTTPS preview cookies. Why: embedded sign-in must persist securely.
 - Run journaled migrations only via the atomic CLI, validating legacy baselines first. Why: upgrades must preserve existing entries.
 - Tests: follow TESTING.md.
+- Shell install controls prevent content overlap.

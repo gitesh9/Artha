@@ -2,6 +2,7 @@
 Run: python3 e2e/run_e2e.py  (dev server on BASE_URL, default http://localhost:8080)
 Creates a throwaway e2e-*@artha.test account; run `bun run e2e:cleanup` afterwards."""
 import asyncio, json, os, re, sys, time, uuid
+from urllib.parse import quote, urlsplit
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -9,12 +10,14 @@ BASE = os.environ.get("BASE_URL", "http://localhost:8080")
 OUT = Path(os.environ.get("E2E_OUT", "/tmp/artha-e2e")); OUT.mkdir(parents=True, exist_ok=True)
 AXE = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
 PAGES = ["dashboard", "transactions", "insights", "calendar", "budgets", "accounts", "import", "wealth", "portfolio", "goals", "bills", "splits", "groups", "planner", "tax", "assistant", "backup", "sync-history", "settings"]
+PAGE_HEADINGS = {"dashboard": "Overview", "transactions": "Transactions", "insights": "Insights", "calendar": "Calendar", "budgets": "Budgets", "accounts": "Accounts", "import": "Import", "wealth": "Wealth", "portfolio": "Portfolio", "goals": "Goals", "bills": "Bills, EMIs & salary", "splits": "Split expenses", "groups": "Shared expenses", "planner": "Planning lab", "tax": "Tax scenarios", "assistant": "Assistant", "backup": "Encrypted backup", "sync-history": "Sync history", "settings": "Settings"}
 DEVICES = {  # name: (browser, playwright device or None, viewport)
     "desktop-chromium": ("chromium", None, {"width": 1440, "height": 900}),
     "desktop-firefox": ("firefox", None, {"width": 1280, "height": 800}),
     "laptop-webkit": ("webkit", None, {"width": 1024, "height": 768}),
     "ipad": ("webkit", "iPad (gen 7)", None),
     "iphone-13": ("webkit", "iPhone 13", None),
+    "iphone-13-landscape": ("webkit", "iPhone 13", None),
     "pixel-7": ("chromium", "Pixel 7", None),
     "galaxy-s9": ("chromium", "Galaxy S9+", None),
 }
@@ -63,7 +66,14 @@ async def open_private(page, url, passphrase):
     """Full loads drop the in-memory vault key by design, so unlock whenever the vault screen appears."""
     await page.goto(url, wait_until="domcontentloaded")
     await page.wait_for_selector("#device-passphrase, main h1", timeout=30000)
-    if await page.locator("#device-passphrase").count(): await unlock(page, None, False)
+    if await page.locator("#device-passphrase").count():
+        await unlock(page, passphrase, False)
+    elif await page.get_by_role("heading", name="Local data locked", exact=True).count():
+        target = urlsplit(url)
+        return_to = target.path + (f"?{target.query}" if target.query else "")
+        await page.goto(f"{BASE}/local-vault?redirect={quote(return_to, safe='')}", wait_until="domcontentloaded")
+        await page.locator("#device-passphrase").wait_for(timeout=30000)
+        await unlock(page, passphrase, False)
 
 async def unlock(page, passphrase, first):
     passphrase = passphrase or PASSPHRASE
@@ -78,10 +88,13 @@ async def run_device(p, name, spec, passphrase, idx):
     kind, dev, vp = spec
     browser = await getattr(p, kind).launch(headless=True)
     opts = dict(p.devices[dev]) if dev else {"viewport": vp}
+    if name == "iphone-13-landscape":
+        opts["viewport"] = {"width": 844, "height": 390}
+        opts["screen"] = {"width": 844, "height": 390}
     if kind == "firefox": opts.pop("is_mobile", None)
     ctx = await browser.new_context(**opts, storage_state=str(OUT / "state.json"))
     page = await ctx.new_page(); errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("pageerror", lambda e: errors.append(f"{page.url} :: {str(e)}"))
     page.on("console", lambda m: errors.append(f"{page.url} :: {m.location} :: {m.text}") if m.type == "error" and "favicon" not in m.text else None)
     # Public landing (signed-out context; signed-in users are sent to the dashboard)
     anon = await browser.new_context(**opts); lp = await anon.new_page()
@@ -106,12 +119,12 @@ async def run_device(p, name, spec, passphrase, idx):
         try: await open_private(page, f"{BASE}/{route}", passphrase)
         except Exception: pass
         check(name, f"/{route} returns to requested page after unlock", f"/{route}" in page.url, page.url)
-        await page.wait_for_timeout(600)
-        try: await page.wait_for_load_state("networkidle", timeout=10000)  # avoid aborting in-flight requests
+        expected_heading = PAGE_HEADINGS[route]
+        try: await page.get_by_role("heading", name=expected_heading, exact=True).wait_for(timeout=PERF_BUDGET_MS["page_nav"])
         except Exception: pass
-        ms = (time.perf_counter() - t) * 1000; timing(name, "private_page_load", ms)
+        ms = (time.perf_counter() - t) * 1000; timing(name, "private_page_load", ms); timing(name, f"page_load:{route}", ms)
         body = await page.inner_text("body")
-        check(name, f"/{route} renders", "page is unavailable" not in body.lower() and "something went wrong" not in body.lower(), page.url)
+        check(name, f"/{route} renders", await page.get_by_role("heading", name=expected_heading, exact=True).count() > 0 and "local data locked" not in body.lower() and "page is unavailable" not in body.lower() and "something went wrong" not in body.lower(), page.url)
         check(name, f"/{route} under {PERF_BUDGET_MS['page_nav']}ms", ms < PERF_BUDGET_MS["page_nav"], f"{ms:.0f}ms")
         ov = await overflow(page)
         if ov > 1: await page.wait_for_timeout(5000); ov = await overflow(page)  # allow toasts/charts to settle
@@ -120,6 +133,13 @@ async def run_device(p, name, spec, passphrase, idx):
         if name in ("desktop-chromium", "pixel-7"):
             v = await axe(page); check(name, f"/{route} axe WCAG A/AA", not [x for x in v if not x.startswith("axe-unavailable")], ",".join(v))
         if route in ("dashboard", "insights", "bills"): await page.screenshot(path=str(OUT / f"{name}-{route}.png"))
+        if route == "dashboard":
+            install = page.get_by_role("button", name="Install Artha", exact=True)
+            empty_heading = page.get_by_role("heading", name="Start your money picture", exact=True)
+            install_box = await install.bounding_box() if await install.count() else None
+            heading_box = await empty_heading.bounding_box() if await empty_heading.count() else None
+            overlaps = bool(install_box and heading_box and install_box["x"] < heading_box["x"] + heading_box["width"] and heading_box["x"] < install_box["x"] + install_box["width"] and install_box["y"] < heading_box["y"] + heading_box["height"] and heading_box["y"] < install_box["y"] + install_box["height"])
+            check(name, "install control stays clear of dashboard empty-state heading", bool(install_box and heading_box) and not overlaps, f"install={install_box}; heading={heading_box}")
     # In-app (client-side) navigation speed via the sidebar/menu links
     if not opts.get("is_mobile"):
         for label, path in [("Insights", "/insights"), ("Transactions", "/transactions"), ("Overview", "/dashboard")]:
