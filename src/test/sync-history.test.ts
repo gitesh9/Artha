@@ -1,14 +1,34 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { set } from "idb-keyval";
-import { acknowledgeEntry, clearOfflineUser, enqueueEntry, markAttempt, markFailed, pendingEntries, syncJournal } from "@/core/offline/storage";
+import {
+  acknowledgeEntry,
+  clearOfflineUser,
+  enqueueEntry,
+  markAttempt,
+  markFailed,
+  pendingEntries,
+  syncJournal,
+} from "@/core/offline/storage";
 import { completeSync, failSync, type SyncJournal } from "@/core/offline/sync-service";
 import { createVault } from "@/core/offline/vault";
 
-const entry = { data: { clientId: "history-one", accountId: "wallet", kind: "expense" as const, amount: 250, category: "Food", occurredOn: "2026-11-21" }, currency: "INR", createdAt: 1000 };
+const entry = {
+  data: {
+    clientId: "history-one",
+    accountId: "wallet",
+    kind: "expense" as const,
+    amount: 250,
+    category: "Food",
+    occurredOn: "2026-11-21",
+  },
+  currency: "INR",
+  createdAt: 1000,
+};
 describe("expense sync history", () => {
   it("shows local saves as pending and never sets last-synced time before online acknowledgment", async () => {
-    await createVault("history-user", "history-test-passphrase"); await createVault("different-user", "different-test-passphrase");
+    await createVault("history-user", "history-test-passphrase");
+    await createVault("different-user", "different-test-passphrase");
     await enqueueEntry("history-user", entry);
     let journal = await syncJournal("history-user");
     expect(journal.records[0]?.status).toBe("pending");
@@ -31,13 +51,19 @@ describe("expense sync history", () => {
     expect(journal.records[0]?.error).toBeUndefined();
     expect((await pendingEntries("history-user")).length).toBe(0);
     expect((await syncJournal("different-user")).records.length).toBe(0);
-    await clearOfflineUser("history-user"); await clearOfflineUser("different-user");
+    await clearOfflineUser("history-user");
+    await clearOfflineUser("different-user");
   });
   it("retains completed entries while failures do not advance the timestamp or change completed state", () => {
-    const journal: SyncJournal = { records: [{ ...entry, status: "pending", attempts: 1, updatedAt: 1000 }], lastSyncedAt: null };
+    const journal: SyncJournal = {
+      records: [{ ...entry, status: "pending", attempts: 1, updatedAt: 1000 }],
+      lastSyncedAt: null,
+    };
     const completed = completeSync(journal, entry.data.clientId, 5000);
     expect(completed.lastSyncedAt).toBe(5000);
-    expect(failSync(completed, entry.data.clientId, "stale failure", 6000).records[0]?.status).toBe("completed");
+    expect(failSync(completed, entry.data.clientId, "stale failure", 6000).records[0]?.status).toBe(
+      "completed",
+    );
     expect(completeSync(completed, entry.data.clientId, 7000).lastSyncedAt).toBe(5000);
     expect(completeSync(journal, "unknown", 7000).lastSyncedAt).toBeNull();
   });

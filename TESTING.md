@@ -7,6 +7,24 @@
 | Speed budgets for calculations | `src/test/unit/performance.test.ts` | included above |
 | Browser end-to-end on 8 device profiles (UI, flows, accessibility, overflow, load speed) | `e2e/run_e2e.py` | `bun run e2e` then `bun run e2e:cleanup` |
 
+## Local checks (no real data, no downloads)
+
+Both build the app with a throwaway in-memory database and drive an installed Chrome or Edge.
+
+- `npm run test:offline`: offline reopen, page loads, saving and syncing, unreachable server.
+- `npm run test:import`: uploads made-up CSV and PDF statements, including a password-protected one.
+- `npm run test:advice`: Planning access control and suggestions. Reads live public fund prices.
+- `npm run test:messages`: forwarded bank messages, their key, and the review list.
+- `npm run test:security`: signed-out and cross-account replay of every recorded call, outside-site writes, password guessing, headers, cookies.
+- `npm run test:paging`: a 3,000-entry history loads in pages; counts, tag totals and search cover all of it.
+- `npm run test:load`: 100 requests (20 at a time) per read with 3,000 entries, and a flood of forwarded messages.
+- `npm run test:visual`: screenshots of every page (desktop dark and light, phone) against a saved set, plus sideways-scroll checks
+  down to 320px. Add `-- --update` to accept an intended change.
+- `npm run perf`: timings on a simulated mid-range phone (CPU 4x slower, 150 ms per request, 3,000 entries).
+  Writes `e2e/local/latest.json`; compare with `e2e/local/baseline.json`.
+
+They leave a test build in `dist/`; run `npm run build` before serving it for anything else.
+
 Not covered by design: live OpenRouter calls, investment API, Google sign-in.
 
 ## Devices in the browser suite

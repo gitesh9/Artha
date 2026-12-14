@@ -22,6 +22,8 @@ The migration command also supports an existing original installation whose tabl
 The cashflow upgrade adds `0003_illegal_kree.sql` (paired transfer IDs). Run `bun run db:migrate` against each deployment database before deploying this version. `.env.example` lists optional keys; leave unavailable keys blank rather than pretending dummy credentials work. Google, AI, push and recovery delivery require real service setup, but core finances do not.
 
 ## Evening reminders and daily exchange rates
+To enable Planning and suggestions, set `ADVICE_ACCESS` to a comma-separated list of access IDs (shown on the locked Planning page) or Google-verified emails. Blank means nobody.
+
 Configure `JOB_SECRET` (at least 32 random characters), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (a valid contact `mailto:` or HTTPS address). Generate Web Push keys locally with `npx web-push generate-vapid-keys`; keep the private key out of browser code and Git. Netlify needs these in Functions scope.
 
 The checked-in `netlify/functions/daily.ts` is a scheduled function at `30 14 * * *` UTC (8 PM Asia/Kolkata). It invokes the secret-checked `/api/public/scheduled` endpoint. Confirm the scheduled function appears and is enabled after deployment; a local preview does not prove scheduled delivery. It refreshes INR plus cached base-currency FX snapshots and sends generic reminders without financial amounts. Subscriptions to arbitrary/private endpoints are rejected; expired subscriptions are removed. Users still must enable browser notification permission in Settings and send a test. iOS Web Push requires an installed supported home-screen app. Hosting/provider limits can affect delivery.

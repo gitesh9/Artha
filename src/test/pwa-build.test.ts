@@ -8,7 +8,9 @@ import { generateSW } from "workbox-build";
 import { offlineBuildOptions } from "../../vite.config";
 
 let fixture: string | undefined;
-afterEach(async () => { if (fixture) await rm(fixture, { recursive: true, force: true }); });
+afterEach(async () => {
+  if (fixture) await rm(fixture, { recursive: true, force: true });
+});
 
 describe("offline startup privacy", () => {
   it("fetches navigation online first without caching live HTML, excluding security endpoints", () => {
@@ -22,9 +24,21 @@ describe("offline startup privacy", () => {
       const request = new Request(url);
       // Only browsers create navigation Requests; simulate that readonly mode.
       Object.defineProperty(request, "mode", { value: "navigate" });
-      return rule.urlPattern({ request, url, sameOrigin: true, event: {} as Parameters<typeof rule.urlPattern>[0]["event"] });
+      return rule.urlPattern({
+        request,
+        url,
+        sameOrigin: true,
+        event: {} as Parameters<typeof rule.urlPattern>[0]["event"],
+      });
     };
-    for (const path of ["/api/auth/get-session", "/_serverFn/private", "/reset-password", "/~oauth", "/auth"]) expect(match(path)).toBe(false);
+    for (const path of [
+      "/api/auth/get-session",
+      "/_serverFn/private",
+      "/reset-password",
+      "/~oauth",
+      "/auth",
+    ])
+      expect(match(path)).toBe(false);
     expect(match("/dashboard")).toBe(true);
   });
 
@@ -40,7 +54,11 @@ describe("offline startup privacy", () => {
       writeFile(join(fixture, "ocr.wasm"), new Uint8Array([0, 97, 115, 109])),
       writeFile(join(fixture, "eng.traineddata.gz"), "reading data fixture"),
     ]);
-    await generateSW({ ...offlineBuildOptions.workbox, globDirectory: fixture, swDest: join(fixture, "sw.js") });
+    await generateSW({
+      ...offlineBuildOptions.workbox,
+      globDirectory: fixture,
+      swDest: join(fixture, "sw.js"),
+    });
     const worker = await readFile(join(fixture, "sw.js"), "utf8");
     expect(worker).toContain("offline.html");
     expect(worker).toContain(createHash("md5").update(shell).digest("hex"));

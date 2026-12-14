@@ -11,6 +11,9 @@ export const settingsRepo = {
     await db
       .insert(userSettings)
       .values({ userId, baseCurrency })
-      .onConflictDoUpdate({ target: userSettings.userId, set: { baseCurrency, updatedAt: new Date() } });
+      .onConflictDoUpdate({
+        target: userSettings.userId,
+        set: { baseCurrency, updatedAt: new Date() },
+      });
   },
 };

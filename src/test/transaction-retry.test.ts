@@ -12,10 +12,25 @@ it("stores one expense when an interrupted sync retries the same ID, without ack
   const pg = new PGlite();
   const db = drizzle(pg, { schema });
   await migrate(db, { migrationsFolder: "./drizzle" });
-  await db.insert(schema.user).values([{ id: "one", name: "One", email: "one@example.com" }, { id: "two", name: "Two", email: "two@example.com" }]);
-  await db.insert(schema.moneyAccount).values({ id: "wallet", userId: "one", name: "Wallet", type: "cash", currency: "INR" });
+  await db.insert(schema.user).values([
+    { id: "one", name: "One", email: "one@example.com" },
+    { id: "two", name: "Two", email: "two@example.com" },
+  ]);
+  await db
+    .insert(schema.moneyAccount)
+    .values({ id: "wallet", userId: "one", name: "Wallet", type: "cash", currency: "INR" });
   const client = db as unknown as Db;
-  const row = { id: "stable-entry-id", userId: "one", accountId: "wallet", kind: "expense", amountMinor: 12345, currency: "INR", category: "Food", note: "Lunch", occurredOn: "2026-11-21" };
+  const row = {
+    id: "stable-entry-id",
+    userId: "one",
+    accountId: "wallet",
+    kind: "expense",
+    amountMinor: 12345,
+    currency: "INR",
+    category: "Food",
+    note: "Lunch",
+    occurredOn: "2026-11-21",
+  };
   await transactionsRepo.create(client, row);
   await transactionsRepo.create(client, row);
   const rows = await transactionsRepo.list(client, "one", {});

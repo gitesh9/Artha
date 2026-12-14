@@ -23,7 +23,13 @@ export const listBudgets = createServerFn({ method: "GET" })
       baseCurrency,
       budgets: budgets.map((b) => {
         const s = spent.get(b.category) ?? 0;
-        return { id: b.id, category: b.category, limitMinor: b.monthlyLimitMinor, spentMinor: s, status: budgetStatus(s, b.monthlyLimitMinor) };
+        return {
+          id: b.id,
+          category: b.category,
+          limitMinor: b.monthlyLimitMinor,
+          spentMinor: s,
+          status: budgetStatus(s, b.monthlyLimitMinor),
+        };
       }),
     };
   });

@@ -13,14 +13,29 @@ export function toISODate(d: Date): string {
 export function rangeStart(range: RangeKey, now: Date = new Date()): string | null {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   switch (range) {
-    case "1W": d.setDate(d.getDate() - 6); break;
-    case "1M": d.setMonth(d.getMonth() - 1); break;
-    case "2M": d.setMonth(d.getMonth() - 2); break;
-    case "3M": d.setMonth(d.getMonth() - 3); break;
-    case "6M": d.setMonth(d.getMonth() - 6); break;
-    case "1Y": d.setFullYear(d.getFullYear() - 1); break;
-    case "2Y": d.setFullYear(d.getFullYear() - 2); break;
-    case "ALL": return null;
+    case "1W":
+      d.setDate(d.getDate() - 6);
+      break;
+    case "1M":
+      d.setMonth(d.getMonth() - 1);
+      break;
+    case "2M":
+      d.setMonth(d.getMonth() - 2);
+      break;
+    case "3M":
+      d.setMonth(d.getMonth() - 3);
+      break;
+    case "6M":
+      d.setMonth(d.getMonth() - 6);
+      break;
+    case "1Y":
+      d.setFullYear(d.getFullYear() - 1);
+      break;
+    case "2Y":
+      d.setFullYear(d.getFullYear() - 2);
+      break;
+    case "ALL":
+      return null;
   }
   return toISODate(d);
 }

@@ -17,6 +17,15 @@
     "prebuild": "node -e \"for (const d of ['dist','.netlify/v1']) require('fs').rmSync(d,{recursive:true,force:true})\"",
     "test:unit": "vitest run src/test/unit",
     "e2e": "python3 e2e/run_e2e.py",
+    "perf": "node e2e/local/run.mjs measure",
+    "test:offline": "node e2e/local/run.mjs offline",
+    "test:import": "node e2e/local/run.mjs imports",
+    "test:advice": "node e2e/local/run.mjs advice",
+    "test:messages": "node e2e/local/run.mjs messages",
+    "test:security": "node e2e/local/run.mjs security",
+    "test:load": "node e2e/local/run.mjs load",
+    "test:paging": "node e2e/local/run.mjs paging",
+    "test:visual": "node e2e/local/run.mjs visual",
     "e2e:cleanup": "node --env-file-if-exists=.env e2e/cleanup.mjs"
   },
   "overrides": {

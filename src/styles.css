@@ -153,23 +153,62 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
-  body { font-family: var(--font-sans); }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
-  * { letter-spacing: 0; }
+  body {
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+  }
+  * {
+    letter-spacing: 0;
+  }
   :where(button, a, input, select, summary, [role="combobox"]):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 4px;
   }
-  select { min-height: 44px; max-width: 100%; min-width: 0; }
-  form > label { min-width: 0; }
-  button, summary { cursor: pointer; }
-  summary { min-height: 44px; }
-  .recharts-default-tooltip { background: var(--popover) !important; border-color: var(--border) !important; border-radius: var(--radius); color: var(--foreground); }
-  .recharts-tooltip-label { color: var(--foreground); }
-  .recharts-tooltip-cursor { fill: var(--muted); stroke: var(--border); }
+  select {
+    min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  form > label {
+    min-width: 0;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  summary {
+    min-height: 44px;
+  }
+  .recharts-default-tooltip {
+    background: var(--popover) !important;
+    border-color: var(--border) !important;
+    border-radius: var(--radius);
+    color: var(--foreground);
+  }
+  .recharts-tooltip-label {
+    color: var(--foreground);
+  }
+  .recharts-tooltip-cursor {
+    fill: var(--muted);
+    stroke: var(--border);
+  }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

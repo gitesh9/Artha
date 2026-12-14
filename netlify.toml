@@ -31,3 +31,12 @@
   for = "/offline.html"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Static files; pages and server calls get the same headers from src/server.ts.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"

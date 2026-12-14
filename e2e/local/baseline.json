@@ -1,0 +1,90 @@
+{
+  "label": "baseline",
+  "date": "2026-12-14T02:01:16.361Z",
+  "conditions": {
+    "latencyMs": 150,
+    "cpuSlowdown": 4,
+    "seededEntries": 3000,
+    "rounds": 3
+  },
+  "reopen": {
+    "ms": 869,
+    "blockedMs": 0,
+    "count": 2,
+    "kb": 1
+  },
+  "unlock": {
+    "ms": 1431,
+    "blockedMs": 511,
+    "count": 1,
+    "kb": 1
+  },
+  "pages": {
+    "Transactions": {
+      "ms": 5979,
+      "blockedMs": 4842,
+      "count": 2,
+      "kb": 1
+    },
+    "Insights": {
+      "ms": 3720,
+      "blockedMs": 4810,
+      "count": 4,
+      "kb": 1
+    },
+    "Calendar": {
+      "ms": 1591,
+      "blockedMs": 1341,
+      "count": 2,
+      "kb": 1
+    },
+    "Budgets": {
+      "ms": 2222,
+      "blockedMs": 1774,
+      "count": 2,
+      "kb": 1
+    },
+    "Accounts": {
+      "ms": 2133,
+      "blockedMs": 1906,
+      "count": 2,
+      "kb": 1
+    },
+    "Wealth": {
+      "ms": 2387,
+      "blockedMs": 2242,
+      "count": 2,
+      "kb": 1
+    },
+    "Import": {
+      "ms": 2245,
+      "blockedMs": 1978,
+      "count": 2,
+      "kb": 1
+    },
+    "Bills & EMIs": {
+      "ms": 1506,
+      "blockedMs": 1196,
+      "count": 2,
+      "kb": 1
+    },
+    "Overview": {
+      "ms": 1640,
+      "blockedMs": 1365,
+      "count": 2,
+      "kb": 1
+    }
+  },
+  "openAddEntry": {
+    "ms": 153,
+    "blockedMs": 104,
+    "count": 0,
+    "kb": 0
+  },
+  "saveEntry": {
+    "ms": 361,
+    "blockedMs": 179,
+    "count": 1,
+    "kb": 0
+  }
+}

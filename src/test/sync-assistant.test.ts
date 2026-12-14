@@ -1,9 +1,5 @@
-
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  conflictSchema,
-  conflictMessages,
-} from "@/features/sync-assistant/service";
+import { conflictSchema, conflictMessages } from "@/features/sync-assistant/service";
 import { explainWithOpenRouter } from "@/core/integrations/openrouter.server";
 
 const TEST_MODEL = "test-model";
@@ -19,9 +15,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("OpenRouter conflict guidance", () => {
   it("requires explicit consent before sending financial descriptions", () => {
-    expect(
-      conflictSchema.safeParse({ ...input, consent: false }).success,
-    ).toBe(false);
+    expect(conflictSchema.safeParse({ ...input, consent: false }).success).toBe(false);
 
     expect(conflictSchema.safeParse(input).success).toBe(true);
   });
@@ -54,15 +48,11 @@ describe("OpenRouter conflict guidance", () => {
 
     vi.stubGlobal("fetch", fetcher);
 
-    expect(
-      await explainWithOpenRouter(input, "test-key", TEST_MODEL),
-    ).toEqual(advice);
+    expect(await explainWithOpenRouter(input, "test-key", TEST_MODEL)).toEqual(advice);
 
     expect(fetcher).toHaveBeenCalledTimes(1);
 
-    expect(fetcher.mock.calls[0]?.[0]).toBe(
-      "https://openrouter.ai/api/v1/chat/completions",
-    );
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
 
     const request = fetcher.mock.calls[0]?.[1] as RequestInit;
 
@@ -92,21 +82,17 @@ describe("OpenRouter conflict guidance", () => {
       ),
     );
 
-    await expect(
-      explainWithOpenRouter(input, "test-key", TEST_MODEL),
-    ).rejects.toThrow();
+    await expect(explainWithOpenRouter(input, "test-key", TEST_MODEL)).rejects.toThrow();
   });
 
   it("does not substitute another service when OpenRouter is unavailable", async () => {
-    const fetcher = vi.fn().mockResolvedValue(
-      new Response("unavailable", { status: 503 }),
-    );
+    const fetcher = vi.fn().mockResolvedValue(new Response("unavailable", { status: 503 }));
 
     vi.stubGlobal("fetch", fetcher);
 
-    await expect(
-      explainWithOpenRouter(input, "test-key", TEST_MODEL),
-    ).rejects.toThrow("Provider unavailable");
+    await expect(explainWithOpenRouter(input, "test-key", TEST_MODEL)).rejects.toThrow(
+      "Provider unavailable",
+    );
 
     expect(fetcher).toHaveBeenCalledTimes(1);
   });

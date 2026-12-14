@@ -3,7 +3,17 @@
  * Auth tables follow Better Auth's expected shape; app tables are below.
  * After editing: `bun run db:generate` then `bun run db:migrate` (see ARCHITECTURE.md).
  */
-import { pgTable, text, timestamp, boolean, bigint, date, index, uniqueIndex, jsonb } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  bigint,
+  date,
+  index,
+  uniqueIndex,
+  jsonb,
+} from "drizzle-orm/pg-core";
 
 // ---------- Auth (Better Auth) ----------
 export const user = pgTable("user", {
@@ -24,14 +34,18 @@ export const session = pgTable("session", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
-  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
 });
 
 export const account = pgTable("account", {
   id: text("id").primaryKey(),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
-  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),
   idToken: text("id_token"),
@@ -54,7 +68,9 @@ export const verification = pgTable("verification", {
 
 // ---------- App ----------
 export const userSettings = pgTable("user_settings", {
-  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
   baseCurrency: text("base_currency").notNull().default("INR"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -64,7 +80,9 @@ export const moneyAccount = pgTable(
   "money_account",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     type: text("type").notNull(), // AccountType
     currency: text("currency").notNull(),
@@ -78,8 +96,12 @@ export const transaction = pgTable(
   "transaction",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-    accountId: text("account_id").notNull().references(() => moneyAccount.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => moneyAccount.id, { onDelete: "cascade" }),
     kind: text("kind").notNull(), // income, expense, transfer_in, transfer_out
     transferId: text("transfer_id"), // paired internal movements; never report as earnings/spending
     amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
@@ -97,7 +119,9 @@ export const budget = pgTable(
   "budget",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     category: text("category").notNull(),
     monthlyLimitMinor: bigint("monthly_limit_minor", { mode: "number" }).notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -106,13 +130,19 @@ export const budget = pgTable(
 );
 
 /** Versioned, validated planning records. Payload contracts live in features/planning/schema.ts. */
-export const financeRecord = pgTable("finance_record", {
-  id: text("id").primaryKey(),
-  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-  kind: text("kind").notNull(),
-  payload: jsonb("payload").notNull(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-}, (t) => [index("finance_record_user_kind_idx").on(t.userId, t.kind)]);
+export const financeRecord = pgTable(
+  "finance_record",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").notNull(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("finance_record_user_kind_idx").on(t.userId, t.kind)],
+);
 
 export const fxSnapshot = pgTable("fx_snapshot", {
   base: text("base").primaryKey(),
@@ -123,13 +153,52 @@ export const fxSnapshot = pgTable("fx_snapshot", {
 
 export const pushSubscription = pgTable("push_subscription", {
   id: text("id").primaryKey(),
-  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
   endpoint: text("endpoint").notNull().unique(),
   subscription: jsonb("subscription").notNull(),
   lastSentOn: date("last_sent_on"),
 });
 
-export const sharedGroup = pgTable("shared_group", { id: text("id").primaryKey(), ownerId: text("owner_id").notNull().references(() => user.id, { onDelete: "cascade" }), name: text("name").notNull(), currency: text("currency").notNull() });
-export const groupMember = pgTable("group_member", { id: text("id").primaryKey(), groupId: text("group_id").notNull().references(() => sharedGroup.id, { onDelete: "cascade" }), userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }), approved: boolean("approved").notNull().default(false) }, t => [uniqueIndex("group_member_group_user_uq").on(t.groupId, t.userId)]);
-export const groupInvite = pgTable("group_invite", { tokenHash: text("token_hash").primaryKey(), groupId: text("group_id").notNull().references(() => sharedGroup.id, { onDelete: "cascade" }), expiresAt: timestamp("expires_at").notNull() });
-export const groupEntry = pgTable("group_entry", { id: text("id").primaryKey(), groupId: text("group_id").notNull().references(() => sharedGroup.id, { onDelete: "cascade" }), createdBy: text("created_by").notNull().references(() => user.id), kind: text("kind").notNull(), payload: jsonb("payload").notNull(), createdAt: timestamp("created_at").notNull().defaultNow() });
+export const sharedGroup = pgTable("shared_group", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  currency: text("currency").notNull(),
+});
+export const groupMember = pgTable(
+  "group_member",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => sharedGroup.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    approved: boolean("approved").notNull().default(false),
+  },
+  (t) => [uniqueIndex("group_member_group_user_uq").on(t.groupId, t.userId)],
+);
+export const groupInvite = pgTable("group_invite", {
+  tokenHash: text("token_hash").primaryKey(),
+  groupId: text("group_id")
+    .notNull()
+    .references(() => sharedGroup.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+export const groupEntry = pgTable("group_entry", {
+  id: text("id").primaryKey(),
+  groupId: text("group_id")
+    .notNull()
+    .references(() => sharedGroup.id, { onDelete: "cascade" }),
+  createdBy: text("created_by")
+    .notNull()
+    .references(() => user.id),
+  kind: text("kind").notNull(),
+  payload: jsonb("payload").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

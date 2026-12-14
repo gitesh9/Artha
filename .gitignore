@@ -34,3 +34,6 @@ dist-ssr
 .netlify/
 .env.example
 .env
+# Local visual test images (depend on this machine's fonts)
+e2e/local/visual-baseline/
+e2e/local/visual-output/

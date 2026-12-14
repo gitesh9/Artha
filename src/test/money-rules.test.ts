@@ -33,7 +33,8 @@ describe("budgets", () => {
 
 describe("ranges", () => {
   const now = new Date(2026, 10, 17);
-  it("1W covers the last 7 days including today", () => expect(rangeStart("1W", now)).toBe("2026-11-11"));
+  it("1W covers the last 7 days including today", () =>
+    expect(rangeStart("1W", now)).toBe("2026-11-11"));
   it("3M goes back three months", () => expect(rangeStart("3M", now)).toBe("2026-08-17"));
   it("ALL has no start", () => expect(rangeStart("ALL", now)).toBeNull());
 });

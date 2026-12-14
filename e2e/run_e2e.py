@@ -9,8 +9,8 @@ from playwright.async_api import async_playwright
 BASE = os.environ.get("BASE_URL", "http://localhost:8080")
 OUT = Path(os.environ.get("E2E_OUT", "/tmp/artha-e2e")); OUT.mkdir(parents=True, exist_ok=True)
 AXE = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
-PAGES = ["dashboard", "transactions", "insights", "calendar", "budgets", "accounts", "import", "wealth", "portfolio", "goals", "bills", "splits", "groups", "planner", "tax", "assistant", "backup", "sync-history", "settings"]
-PAGE_HEADINGS = {"dashboard": "Overview", "transactions": "Transactions", "insights": "Insights", "calendar": "Calendar", "budgets": "Budgets", "accounts": "Accounts", "import": "Import", "wealth": "Wealth", "portfolio": "Portfolio", "goals": "Goals", "bills": "Bills, EMIs & salary", "splits": "Split expenses", "groups": "Shared expenses", "planner": "Planning lab", "tax": "Tax scenarios", "assistant": "Assistant", "backup": "Encrypted backup", "sync-history": "Sync history", "settings": "Settings"}
+PAGES = ["dashboard", "transactions", "insights", "calendar", "budgets", "accounts", "import", "messages", "wealth", "portfolio", "goals", "bills", "splits", "groups", "planner", "tax", "assistant", "backup", "sync-history", "settings"]
+PAGE_HEADINGS = {"dashboard": "Overview", "transactions": "Transactions", "insights": "Insights", "calendar": "Calendar", "budgets": "Budgets", "accounts": "Accounts", "import": "Import", "messages": "Bank messages", "wealth": "Wealth", "portfolio": "Portfolio", "goals": "Goals", "bills": "Bills, EMIs & salary", "splits": "Split expenses", "groups": "Shared expenses", "planner": "Planning lab", "tax": "Tax scenarios", "assistant": "Assistant", "backup": "Encrypted backup", "sync-history": "Sync history", "settings": "Settings"}
 DEVICES = {  # name: (browser, playwright device or None, viewport)
     "desktop-chromium": ("chromium", None, {"width": 1440, "height": 900}),
     "desktop-firefox": ("firefox", None, {"width": 1280, "height": 800}),

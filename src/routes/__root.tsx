@@ -132,10 +132,27 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(() => { void registerOfflineWorker().catch(() => { /* Online use survives offline setup failure. */ }); }, []);
-  useEffect(() => listenForVaultLock(() => { void queryClient.cancelQueries(); queryClient.clear(); }), [queryClient]);
   useEffect(() => {
-    const restored = (event: PageTransitionEvent) => { if (event.persisted) { broadcastVaultLock(); queryClient.clear(); window.location.replace("/local-vault"); } };
+    void registerOfflineWorker().catch(() => {
+      /* Online use survives offline setup failure. */
+    });
+  }, []);
+  useEffect(
+    () =>
+      listenForVaultLock(() => {
+        void queryClient.cancelQueries();
+        queryClient.clear();
+      }),
+    [queryClient],
+  );
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        broadcastVaultLock();
+        queryClient.clear();
+        window.location.replace("/local-vault");
+      }
+    };
     window.addEventListener("pageshow", restored);
     return () => window.removeEventListener("pageshow", restored);
   }, [queryClient]);
