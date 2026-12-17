@@ -9,7 +9,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(String(message.title).slice(0, 100), {
       body: String(message.body).slice(0, 300),
-      icon: "/icon-192.png",
+      icon: "/icon.svg",
       tag: "artha-evening",
       data: { url: "/dashboard" },
     }),

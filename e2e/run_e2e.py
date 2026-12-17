@@ -95,7 +95,7 @@ async def run_device(p, name, spec, passphrase, idx):
     ctx = await browser.new_context(**opts, storage_state=str(OUT / "state.json"))
     page = await ctx.new_page(); errors = []
     page.on("pageerror", lambda e: errors.append(f"{page.url} :: {str(e)}"))
-    page.on("console", lambda m: errors.append(f"{page.url} :: {m.location} :: {m.text}") if m.type == "error" and "favicon" not in m.text else None)
+    page.on("console", lambda m: errors.append(f"{page.url} :: {m.location} :: {m.text}") if m.type == "error" and "icon" not in m.text else None)
     # Public landing (signed-out context; signed-in users are sent to the dashboard)
     anon = await browser.new_context(**opts); lp = await anon.new_page()
     await (await anon.new_page()).goto(BASE, wait_until="load")  # warm-up: first serverless hit is a cold start

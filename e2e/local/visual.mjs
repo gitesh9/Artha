@@ -32,7 +32,7 @@ const PAGES = [
 const BASELINE = "e2e/local/visual-baseline";
 const OUTPUT = "e2e/local/visual-output";
 /** Share of pixels that may differ (text antialiasing) before a page counts as changed. */
-const TOLERANCE = 0.002;
+const TOLERANCE = 0.0005;
 
 /** The same clock in the server and the browser, so dates do not change between runs. */
 const clock = (offset) => `(() => {

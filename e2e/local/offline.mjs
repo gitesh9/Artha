@@ -109,6 +109,11 @@ export async function checkOffline() {
 
     await b.go("/");
     await check(
+      "offline: the home page is shown to a signed-in user",
+      await b.until("document.body.innerText.includes('Open dashboard')"),
+    );
+    await b.go("/dashboard");
+    await check(
       "offline: opening the app from its start address",
       await b.until("!!document.querySelector('#device-passphrase')"),
     );

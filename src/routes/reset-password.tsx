@@ -1,3 +1,4 @@
+import { Brand } from "@/shared/components/Brand";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/core/auth/client";
@@ -73,7 +74,7 @@ function ResetPassword() {
       </div>
       <div className="w-full max-w-sm space-y-6">
         <p className="text-3xl font-bold">
-          Artha<span className="text-primary">.</span>
+          <Brand />
         </p>
         <h1 className="text-3xl font-semibold">Reset password</h1>
         {!token || tokenError ? (

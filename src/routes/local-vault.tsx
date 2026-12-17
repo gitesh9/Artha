@@ -1,3 +1,4 @@
+import { Brand } from "@/shared/components/Brand";
 import { createFileRoute, redirect, useNavigate, useRouter, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { LockKeyhole } from "lucide-react";
@@ -91,7 +92,7 @@ function LocalVault() {
       </div>
       <div className="w-full max-w-lg space-y-6">
         <p className="text-3xl font-bold">
-          Artha<span className="text-primary">.</span>
+          <Brand />
         </p>
         <h1 className="flex items-center gap-3 text-2xl font-semibold">
           <LockKeyhole aria-hidden="true" className="h-6 w-6 text-primary" />

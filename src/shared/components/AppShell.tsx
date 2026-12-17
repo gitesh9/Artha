@@ -1,8 +1,8 @@
+import { Brand } from "@/shared/components/Brand";
 import { Link, useNavigate, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  ArrowUpRight,
   CalendarDays,
   LayoutDashboard,
   ListOrdered,
@@ -269,13 +269,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </a>
           <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r bg-sidebar p-5 lg:flex">
             <Link
-              to="/dashboard"
-              className="flex min-h-11 items-center gap-3 px-3 text-2xl font-bold"
+              to="/"
+              title="Home page"
+              className="flex min-h-11 items-center px-3 text-2xl font-bold"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <ArrowUpRight aria-hidden="true" />
-              </span>
-              Artha<span className="text-primary">.</span>
+              <Brand />
             </Link>
             {navigation}
             {profile}
@@ -300,7 +298,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className="flex flex-col overflow-y-auto bg-sidebar pb-24"
                   >
                     <SheetTitle className="text-2xl">
-                      Artha<span className="text-primary">.</span>
+                      <Link to="/" title="Home page">
+                        <Brand />
+                      </Link>
                     </SheetTitle>
                     {navigation}
                     {profile}

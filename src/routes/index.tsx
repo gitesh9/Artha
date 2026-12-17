@@ -1,4 +1,5 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { Brand } from "@/shared/components/Brand";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCurrentUser } from "@/core/auth/session.functions";
 import { ThemeToggle } from "@/shared/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
@@ -19,13 +20,14 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  // Signed-in users can read this page too; only the button changes.
   beforeLoad: async () => {
     const user = await publicSession(async () =>
       typeof window === "undefined"
         ? getCurrentUser()
         : (await sessionUser(getCurrentUser, offlineUser, navigator.onLine)).user,
     );
-    if (user) throw redirect({ to: "/dashboard" });
+    return { signedIn: !!user };
   },
   head: () => ({
     meta: [
@@ -47,8 +49,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
+  const { signedIn } = Route.useRouteContext();
   return (
     <main className="relative min-h-dvh bg-background text-foreground">
+      <div className="absolute left-6 top-6 text-2xl font-bold">
+        <Brand />
+      </div>
       <div className="absolute right-6 top-6">
         <ThemeToggle />
       </div>
@@ -63,7 +69,9 @@ function Landing() {
         </p>
         <div className="mt-10 flex gap-3">
           <Button asChild size="lg">
-            <Link to="/auth">Get started</Link>
+            <Link to={signedIn ? "/dashboard" : "/auth"}>
+              {signedIn ? "Open dashboard" : "Get started"}
+            </Link>
           </Button>
         </div>
         <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t pt-6 text-sm text-muted-foreground">
@@ -77,8 +85,8 @@ function Landing() {
           <div className="flex flex-wrap items-center justify-between gap-6">
             <h2 className="text-3xl font-semibold">Your money. A clearer picture.</h2>
             <img
-              src="/icon-512.png"
-              alt="International banknotes"
+              src="/icon.svg"
+              alt=""
               width="100"
               height="100"
               className="h-24 w-24 rounded-md object-cover"
@@ -151,7 +159,7 @@ function Landing() {
           </p>
         </div>
         <Button asChild size="lg">
-          <Link to="/auth">
+          <Link to={signedIn ? "/dashboard" : "/auth"}>
             Open Artha
             <ArrowUpRight aria-hidden="true" />
           </Link>

@@ -1,3 +1,4 @@
+import { Brand } from "@/shared/components/Brand";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/core/auth/client";
@@ -82,7 +83,7 @@ function AuthPage() {
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-6">
         <div>
           <p className="mb-10 text-3xl font-bold">
-            Artha<span className="text-primary">.</span>
+            <Brand />
           </p>
           <h1 className="mt-2 text-3xl font-semibold">
             {mode === "signin"
